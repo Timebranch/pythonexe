@@ -1,0 +1,36 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'test.py'
+      - '.github/workflows/windows-build.yml'
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Verify Tkinter
+        run: python -c "import tkinter as tk; print('TkVersion:', tk.TkVersion)"
+
+      - name: Build EXE
+        run: pyinstaller --onedir --windowed --name MultiPop test.py
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MultiPop-windows
+          path: dist/MultiPop/
